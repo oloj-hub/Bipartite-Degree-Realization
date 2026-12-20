@@ -86,7 +86,7 @@ theorem bounded_certificate (hn : 2 ≤ n) (h : Realizable d) :
   · intro i j l hij hjl he
     exact le_antisymm (he.le.trans (anti hjl)) (anti hij)
   · intro i
-    obtain ⟨j,hj,ht⟩ := anchor i
+    obtain ⟨j,_,hj,ht⟩ := anchor i
     refine ⟨j,hj,?_⟩
     rw [← hj]
     exact edge _ _ ht

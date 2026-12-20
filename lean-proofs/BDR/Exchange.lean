@@ -277,11 +277,6 @@ theorem side_union (U V : Multiset ℕ) (X Y : Window) :
   unfold side
   ac_rfl
 
-theorem side_card (U : Multiset ℕ) (X Y : Window) :
-    (side U Y X).card = (side U X Y).card := by
-  simp [side, Window.upper, Window.lower]
-  omega
-
 theorem side_change (U : Multiset ℕ) (X Y : Window) (z : ℕ) :
     excess (side U Y X) z - excess (side U X Y) z =
       X.change z - Y.change z := by

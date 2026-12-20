@@ -188,11 +188,6 @@ theorem greedy_staircase_with_direction :
   greedy_walk (fun _ _ => staircase_progress hR hS hRn hx hy rows)
     n 0 true le_rfl (Nat.zero_le n) start
 
-/-- The greedy construction gives an elementary admissible comparison path. -/
-theorem greedy_staircase : ReflTransGen (admissibleStep T) (n,0) (0,n) := by
-  obtain ⟨_, h⟩ := greedy_staircase_with_direction hR hS hRn hx hy rows start
-  exact h.lift Prod.fst (fun _ _ hs => hs.1)
-
 end Path
 
 private lemma staircase_coverage {p : ℕ × ℕ} (start : 0 ≤ T n 0)
@@ -232,80 +227,5 @@ theorem staircase_rows_columns (start : 0 ≤ T n 0)
     (∀ y ≤ n, ∃ x ≤ n, 0 ≤ T x y) ∧ (∀ x ≤ n, ∃ y ≤ n, 0 ≤ T x y) := by
   obtain ⟨_, hr, hc⟩ := staircase_coverage start h
   exact ⟨hr, fun x => hc x (Nat.zero_le x)⟩
-
-theorem staircase_iff_rows (hR : Antitone R) (hS : Antitone S)
-    (hRn : ∀ i ≤ n, R i ≤ n)
-    (hx : ∀ x y : ℕ, x < n → y ≤ n → T x y - T (x + 1) y = (y : ℤ) - R (x + 1))
-    (hy : ∀ x y : ℕ, x ≤ n → y < n → T x (y + 1) - T x y = (S (y + 1) : ℤ) - x)
-    (start : 0 ≤ T n 0) :
-    ReflTransGen (admissibleStep T) (n,0) (0,n) ↔ ∀ y ≤ n, ∃ x ≤ n, 0 ≤ T x y :=
-  ⟨fun h => (staircase_rows_columns start h).1, fun h => greedy_staircase hR hS hRn hx hy h start⟩
-
-/-- A straight segment in the square.  Only the comparisons at its endpoints
-are required, as when the path is recorded by its turns. -/
-def comparisonSegment (n : ℕ) (T : ℕ → ℕ → ℤ) (p q : ℕ × ℕ) : Prop :=
-  p.1 ≤ n ∧ q.2 ≤ n ∧ 0 ≤ T p.1 p.2 ∧ 0 ≤ T q.1 q.2 ∧
-    ((q.1 ≤ p.1 ∧ p.2 = q.2) ∨ (p.1 = q.1 ∧ p.2 ≤ q.2))
-
-private lemma horizontal_steps {a b y : ℕ} (hab : a ≤ b)
-    (h : ∀ i, a ≤ i → i ≤ b → 0 ≤ T i y) :
-    ReflTransGen (admissibleStep T) (b,y) (a,y) := by
-  induction b, hab using Nat.le_induction with
-  | base => exact .refl
-  | succ i hi ih =>
-    have he := ih (fun j hj hji => h j hj (Nat.le_succ_of_le hji))
-    have hs : admissibleStep T (i+1,y) (i,y) :=
-      ⟨h _ (Nat.le_succ_of_le hi) le_rfl, h i hi (Nat.le_succ i), Or.inl ⟨rfl,rfl⟩⟩
-    exact he.head hs
-
-private lemma vertical_steps {a b x : ℕ} (hab : a ≤ b)
-    (h : ∀ i, a ≤ i → i ≤ b → 0 ≤ T x i) :
-    ReflTransGen (admissibleStep T) (x,a) (x,b) := by
-  induction b, hab using Nat.le_induction with
-  | base => exact .refl
-  | succ i hi ih =>
-    have he := ih (fun j hj hji => h j hj (Nat.le_succ_of_le hji))
-    exact he.tail ⟨h i hi (Nat.le_succ i), h _ (Nat.le_succ_of_le hi) le_rfl, Or.inr ⟨rfl,rfl⟩⟩
-
-/-- Each segment with admissible endpoints expands to admissible unit steps. -/
-theorem comparisonSegment.steps (hR : Antitone R) (hS : Antitone S)
-    (hx : ∀ x y : ℕ, x < n → y ≤ n → T x y - T (x + 1) y = (y : ℤ) - R (x + 1))
-    (hy : ∀ x y : ℕ, x ≤ n → y < n → T x (y + 1) - T x y = (S (y + 1) : ℤ) - x)
-    {p q : ℕ × ℕ} (h : comparisonSegment n T p q) :
-    ReflTransGen (admissibleStep T) p q := by
-  obtain ⟨x,y⟩ := p
-  obtain ⟨u,v⟩ := q
-  simp only [comparisonSegment] at h
-  rcases h with ⟨hxn, hvn, hp, hq, ⟨hu, rfl⟩ | ⟨rfl, hyv⟩⟩
-  · apply horizontal_steps hu
-    have hd : ∀ i < n, T (i+1) y - T i y = (R (i+1) : ℤ) - y := by
-      intro i hi
-      have := hx i y hi hvn
-      omega
-    exact fun _ h₁ h₂ => staircase_segment (f := fun i => T i y) hR hd h₁ h₂ hxn hq hp
-  · apply vertical_steps hyv
-    exact fun _ h₁ h₂ => staircase_segment hS (fun i hi => hy x i hxn hi) h₁ h₂ hvn hp hq
-
-private lemma steps_to_segments {p : ℕ × ℕ}
-    (h : ReflTransGen (admissibleStep T) (n,0) p) (hpn : p.2 ≤ n) :
-    p.1 ≤ n ∧ ReflTransGen (comparisonSegment n T) (n,0) p := by
-  induction h with
-  | refl => exact ⟨le_rfl, .refl⟩
-  | @tail p q _ hs ih =>
-    obtain ⟨hp, hq, hstep⟩ := hs
-    obtain ⟨hpx, he⟩ := ih (by omega)
-    exact ⟨by omega, he.tail ⟨hpx, hpn, hp, hq, by omega⟩⟩
-
-/-- The comparison test can be made at the endpoints and turns of a
-staircase.  This is the row-inequality formulation of the path criterion. -/
-theorem staircase_turns_iff_rows (hR : Antitone R) (hS : Antitone S)
-    (hRn : ∀ i ≤ n, R i ≤ n)
-    (hx : ∀ x y : ℕ, x < n → y ≤ n → T x y - T (x + 1) y = (y : ℤ) - R (x + 1))
-    (hy : ∀ x y : ℕ, x ≤ n → y < n → T x (y + 1) - T x y = (S (y + 1) : ℤ) - x)
-    (start : 0 ≤ T n 0) :
-    ReflTransGen (comparisonSegment n T) (n,0) (0,n) ↔ ∀ y ≤ n, ∃ x ≤ n, 0 ≤ T x y := by
-  rw [← staircase_iff_rows hR hS hRn hx hy start]
-  exact ⟨fun h => h.lift' id (fun _ _ hs => hs.steps hR hS hx hy),
-    fun h => (steps_to_segments h le_rfl).2⟩
 
 end BDR

@@ -284,9 +284,4 @@ theorem Ordered.rows_dense (h : Ordered x y tag) :
     unfold yr
     split <;> omega
 
-/-- The greedy assignment gives both order conditions and both tag conditions. -/
-theorem Ordered.rows (h : Ordered x y tag) : ∃ r, Rows x y tag r := by
-  obtain ⟨r, hr, _⟩ := h.rows_dense
-  exact ⟨r, hr⟩
-
 end BDR.Layout

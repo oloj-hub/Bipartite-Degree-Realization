@@ -126,7 +126,7 @@ private theorem TokenData.count_in_window (T : G.TokenData n d R S isX)
     le_trans hu (counts_decrease D hin.1)⟩
 
 /-- Both count and supply estimates for a single interface. -/
-private theorem TokenData.interface (T : G.TokenData n d R S isX)
+theorem TokenData.interface (T : G.TokenData n d R S isX)
     {i l a s : ℕ} {u v : ℕ → ℕ} {D : Finset ℕ}
     (hi : i < h) (hl : l < h) (ha : 3 ≤ a) (hs : 0 < s) (hr : a+s+3 ≤ r)
     (hd : D ⊆ G.up i ∪ G.down i)

@@ -105,13 +105,6 @@ theorem bounds (h : GreedyContact n T x y) : x ≤ n ∧ y ≤ n := by
   · exact ⟨Nat.zero_le _, le_rfl⟩
   · exact ⟨(path_mono hp).1, (step_mono hs).2.trans hq⟩
 
-theorem admissible (h : GreedyContact n T x y) (start : 0 ≤ T n 0)
-    (finish : 0 ≤ T 0 n) : 0 ≤ T x y := by
-  rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨_, _, _, hs, _, _⟩
-  · exact start
-  · exact finish
-  · exact hs.1.1
-
 private theorem compare_prefix {p : State} (h : GreedyContact n T x y)
     (hp : ReflTransGen (greedyStep n T) ((n,0),true) p) (hpn : p.1.2 ≤ n) :
     (x ≤ p.1.1 ∧ p.1.2 ≤ y) ∨ (p.1.1 ≤ x ∧ y ≤ p.1.2) := by
@@ -128,11 +121,6 @@ theorem comparable (h : GreedyContact n T x y) (k : GreedyContact n T z w) :
   · exact Or.inl ⟨h.bounds.1, Nat.zero_le _⟩
   · exact Or.inr ⟨Nat.zero_le _, h.bounds.2⟩
   · exact h.compare_prefix hp hw
-
-theorem antitone (h : GreedyContact n T x y) (k : GreedyContact n T z w)
-    (hx : x < z) : w ≤ y := by
-  have := h.comparable k
-  omega
 
 end GreedyContact
 end BDR
@@ -425,8 +413,8 @@ theorem anchored_ranks_of_rows (hd : ∀ v, d v < n)
     (hs : (∑ i ∈ s, d i) = ∑ i ∈ sᶜ, d i)
     (rows : ∀ y ≤ n, ∃ x ≤ n, x * y + excess d s x + excess d sᶜ y ≤ ∑ i ∈ s, d i) :
     ∃ c : Grade n → Grade n, Ranks d s c ∧ Antitone c ∧
-      ∀ i, ∃ j, c j = c i ∧ GreedyContact n (rankSlack d s) (c j).val j.val := by
-  obtain ⟨_,e,walk⟩ := rankChoice_of_rows hd hs rows
+      ∀ i, ∃ j, j ≤ i ∧ c j = c i ∧ GreedyContact n (rankSlack d s) (c j).val j.val := by
+  obtain ⟨e, walk⟩ := greedy_path_of_rows hd hs rows
   have ex (i : Grade n) : ∃ a : Grade n, RowExit n (rankSlack d s) a.val i.val := by
     rcases (Nat.le_of_lt_succ i.isLt).eq_or_lt with hi | hi
     · exact ⟨0, Or.inl ⟨rfl,hi⟩⟩
@@ -445,7 +433,7 @@ theorem anchored_ranks_of_rows (hd : ∀ v, d v < n)
     let j : Grade n := ⟨a,ha.trans_lt i.isLt⟩
     have eq : c j = c i := Fin.ext (le_antisymm
       (he.antitone (hc j) le_rfl) ((hc j).antitone he le_rfl))
-    exact ⟨j,eq,by rw [eq]; exact hct⟩
+    exact ⟨j,Fin.le_def.mpr ha,eq,by rw [eq]; exact hct⟩
 
 end BDR
 
@@ -514,4 +502,3 @@ theorem ContactData.brackets_swap (C : G.ContactData n f R S isX x y)
       (C.tokens.contact_between (u := y i) hi hj hr (fun a ha => C.second i a hi ha)) rows
 
 end BDR.OrderedGrid.Grid
-

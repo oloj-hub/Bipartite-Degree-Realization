@@ -49,13 +49,6 @@ theorem log_le_scale_sq (n : ℕ) : Nat.log 2 n + 1 ≤ scale n ^ 2 :=
 theorem lt_pow_scale_sq (n : ℕ) : n < 2 ^ (scale n ^ 2) :=
   Nat.lt_pow_of_log_lt (by decide) (log_le_scale_sq n)
 
-/-- Decreasing the scale by one gives a power of two at most the input. -/
-theorem lower_pow_scale_sq (n : ℕ) (hn : n ≠ 0) :
-    2 ^ ((scale n - 1) ^ 2) ≤ n := by
-  have h : (scale n - 1) ^ 2 ≤ Nat.log 2 n := by
-    simpa [scale] using Nat.sqrt_le' (Nat.log 2 n)
-  exact Nat.le_trans (Nat.pow_le_pow_right (by decide) h) (Nat.pow_log_le_self 2 hn)
-
 theorem scale_sq_sub_one_le (n : ℕ) : scale (n ^ 2 - 1) ≤ 2 * scale n := by
   have hsq := Nat.pow_lt_pow_left (lt_pow_scale_sq n) (show 2 ≠ 0 by decide)
   rw [← Nat.pow_mul] at hsq

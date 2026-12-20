@@ -17,10 +17,6 @@ variable {n k : ℕ} {α : Type} (P : Tests n α)
 def needs (i : Grade n) (a : α) (j : Grade n) : Prop :=
   i = j ∨ i.val + 1 = j.val ∨ j.val + 1 = i.val ∨ P.ask i a j = true
 
-instance (i : Grade n) (a : α) (j : Grade n) : Decidable (P.needs i a j) := by
-  unfold needs
-  infer_instance
-
 def Valid (f : Grade n → α) : Prop :=
   ∀ i j, P.needs i (f i) j → P.check i (f i) j (f j) = true
 

@@ -1,6 +1,6 @@
 name = "bdr"
 version = "0.1.0"
-defaultTargets = ["BDR", "Theorem12"]
+defaultTargets = ["Theorem1", "Theorem1a"]
 
 [[require]]
 name = "mathlib"
@@ -11,4 +11,7 @@ rev = "v4.32.0-rc1"
 name = "BDR"
 
 [[lean_lib]]
-name = "Theorem12"
+name = "Theorem1"
+
+[[lean_lib]]
+name = "Theorem1a"

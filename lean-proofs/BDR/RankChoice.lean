@@ -2,13 +2,11 @@ import BDR.Necessity
 import BDR.Staircase
 
 /-!
-# An antitone choice of admissible points and the greedy staircase
+# From the row inequalities to the greedy staircase
 
 The one-step differences of the slack count degrees at or above a threshold.
-These formulas turn row feasibility into an admissible path. Conversely the
-path meets each column. To choose a point on row y we take the column whose
-index counts opposite degrees larger than y. On this column the slack attains
-a maximum at y. The selected column indices therefore decrease weakly with y.
+These counts decrease as the threshold increases, so the staircase
+construction applies whenever each row contains an admissible point.
 -/
 
 open Finset Relation
@@ -78,64 +76,17 @@ theorem rankSlack_start (hd : ∀ v, d v < n)
   have he : excess d s n = 0 := sum_eq_zero fun i _ => Nat.sub_eq_zero_of_le (hd i).le
   simp [rankSlack, he, hs, show excess d sᶜ 0 = ∑ i ∈ sᶜ, d i by simp [excess]]
 
-/-- A staircase specified only by the endpoints of its straight segments
-tests exactly the row inequalities of this split. -/
-theorem rankTurns_iff_rows (hd : ∀ v, d v < n)
-    (hs : (∑ i ∈ s, d i) = ∑ i ∈ sᶜ, d i) :
-    ReflTransGen (comparisonSegment n (rankSlack d s)) (n, 0) (0, n) ↔
-      ∀ y ≤ n, ∃ x ≤ n, x * y + excess d s x + excess d sᶜ y ≤ ∑ i ∈ s, d i := by
-  rw [staircase_turns_iff_rows (rankCount_antitone d s) (rankCount_antitone d sᶜ)
-    (fun i _ => rankCount_le d s i) (fun x y _ _ => rankSlack_left d s x y)
-    (fun x y _ _ => rankSlack_up d s x y) (rankSlack_start hd hs).ge]
-  simp only [rankSlack_nonneg]
-
-/-- For a selected column, charging y per entry and adding all excesses
-is exact on the entries above y. Any other price z gives an upper bound. -/
-theorem rankChoice_peak (d : Fin n → ℕ) (s : Finset (Fin n)) (y z : ℕ) :
-    rankSlack d s (rankCount d sᶜ (y + 1)) z ≤
-      rankSlack d s (rankCount d sᶜ (y + 1)) y := by
-  let u := sᶜ.filter (fun i => y < d i)
-  have hmin : u.card * y + excess d sᶜ y ≤ u.card * z + excess d sᶜ z := by
-    calc
-      u.card * y + excess d sᶜ y = ∑ i ∈ u, d i := (sum_above_eq d sᶜ y).symm
-      _ ≤ ∑ i ∈ u, (z + (d i - z)) := sum_le_sum fun i _ => by omega
-      _ = u.card * z + ∑ i ∈ u, (d i - z) := by
-        rw [sum_add_distrib, sum_const, smul_eq_mul]
-      _ ≤ u.card * z + excess d sᶜ z :=
-        Nat.add_le_add_left (sum_le_sum_of_subset (filter_subset _ _)) _
-  change rankSlack d s u.card z ≤ rankSlack d s u.card y
-  unfold rankSlack
-  omega
-
-theorem rankChoice_of_rows (hd : ∀ v, d v < n)
+/-- A split satisfying the row inequalities admits a greedy path. -/
+theorem greedy_path_of_rows (hd : ∀ v, d v < n)
     (hs : (∑ i ∈ s, d i) = ∑ i ∈ sᶜ, d i)
     (rows : ∀ y ≤ n, ∃ x ≤ n,
       x * y + excess d s x + excess d sᶜ y ≤ ∑ i ∈ s, d i) :
-    (∀ y ≤ n, 0 ≤ rankSlack d s (rankCount d sᶜ (y + 1)) y) ∧
-    (∃ e, ReflTransGen (greedyStep n (rankSlack d s)) ((n, 0), true) ((0, n), e)) := by
+    ∃ e, ReflTransGen (greedyStep n (rankSlack d s)) ((n, 0), true) ((0, n), e) := by
   have start : 0 ≤ rankSlack d s n 0 := (rankSlack_start hd hs).ge
   have hr : ∀ y ≤ n, ∃ x ≤ n, 0 ≤ rankSlack d s x y := by
     simpa only [rankSlack_nonneg] using rows
-  obtain ⟨e, walk⟩ := greedy_staircase_with_direction
+  exact greedy_staircase_with_direction
     (rankCount_antitone d s) (rankCount_antitone d sᶜ) (fun i _ => rankCount_le d s i)
     (fun x y _ _ => rankSlack_left d s x y) (fun x y _ _ => rankSlack_up d s x y) hr start
-  refine ⟨?_, e, walk⟩
-  have steps : ReflTransGen (admissibleStep (rankSlack d s)) (n, 0) (0, n) :=
-    walk.lift Prod.fst (fun _ _ h => h.1)
-  have hc := (staircase_rows_columns start steps).2
-  intro y _
-  obtain ⟨z, _, hz⟩ := hc _ (rankCount_le d sᶜ (y + 1))
-  exact hz.trans (rankChoice_peak d s y z)
-
-/-- Both the antitone choice and the greedy staircase use the same split. -/
-theorem Realizable.rank_choice (h : Realizable d) (hd : ∀ v, d v < n) :
-    ∃ s : Finset (Fin n), (∑ i ∈ s, d i) = (∑ i ∈ sᶜ, d i) ∧
-      (∃ r : ℕ → ℕ, Antitone r ∧ ∀ y ≤ n, r y ≤ n ∧ 0 ≤ rankSlack d s (r y) y) ∧
-      (∃ e, ReflTransGen (greedyStep n (rankSlack d s)) ((n, 0), true) ((0, n), e)) := by
-  obtain ⟨s, hs, rows⟩ := h.row_admissible
-  obtain ⟨peak, path⟩ := rankChoice_of_rows hd hs rows
-  refine ⟨s, hs, ⟨fun y => rankCount d sᶜ (y + 1), ?_, ?_⟩, path⟩
-  · exact fun _ _ hij => rankCount_antitone d sᶜ (Nat.succ_le_succ hij)
-  · exact fun y hy => ⟨rankCount_le d sᶜ _, peak y hy⟩
 
 end BDR

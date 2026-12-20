@@ -124,28 +124,4 @@ theorem HasPathwidthAtMost.stretch (hw : HasPathwidthAtMost G k)
     have hi := bound i
     omega
 
-/-- The interval-cover formulation allows empty intervals. Because the
-cover is disjoint and `c` is total, each interval equals the corresponding
-fiber of `c`. -/
-theorem HasPathwidthAtMost.stretch_of_intervals (hw : HasPathwidthAtMost G k)
-    (c : Fin (n + 1) → Fin (n + 1)) (I : Fin (n + 1) → Finset (Fin (n + 1)))
-    (pub : ∀ i j : Fin (n + 1), i.val + 1 = j.val → G.Adj i j)
-    (edges : ∀ u v, H.Adj u v → u = v ∨ G.Adj u v ∨ c u = v ∨ c v = u)
-    (cover : ∀ i, i ∈ I (c i))
-    (interval : ∀ v, Set.OrdConnected (I v : Set (Fin (n + 1))))
-    (disjoint : Pairwise fun u v => Disjoint (I u) (I v))
-    (anchor : ∀ v, (I v).Nonempty → ∃ j ∈ I v, G.Adj j v ∨ j = v) :
-    HasPathwidthAtMost H (2 * (k + 1) - 1) := by
-  have target {j v} (hj : j ∈ I v) : c j = v := by
-    by_contra hne
-    exact Finset.disjoint_left.mp (disjoint hne) (cover j) hj
-  apply hw.stretch c pub edges
-  · intro i j l hij hjl he
-    have hl : l ∈ I (c i) := he.symm ▸ cover l
-    exact (target ((interval (c i)).out' (cover i) hl ⟨hij, hjl⟩)).symm
-  · intro i
-    obtain ⟨j, hj, hadj⟩ := anchor (c i) ⟨i, cover i⟩
-    exact ⟨j, target hj, hadj⟩
-
 end BDR
-

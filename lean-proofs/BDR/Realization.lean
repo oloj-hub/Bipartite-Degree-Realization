@@ -110,13 +110,4 @@ theorem realizable_of_row_admissible (s : Finset (Fin n))
   obtain ⟨A, hr, hc⟩ := matrix_of_injection r c htotal f hinj hedge
   exact realizable_of_incidence s A hr hc
 
-/-- The same bipartition must work for all row comparisons. -/
-theorem realizable_iff_row_admissible :
-    Realizable d ↔ ∃ s : Finset (Fin n), (∑ i ∈ s, d i) = (∑ i ∈ sᶜ, d i) ∧
-      ∀ y : ℕ, y ≤ n → ∃ x : ℕ, x ≤ n ∧
-        x * y + excess d s x + excess d sᶜ y ≤ ∑ i ∈ s, d i := by
-  refine ⟨Realizable.row_admissible, ?_⟩
-  rintro ⟨s, hsum, hrow⟩
-  exact realizable_of_row_admissible s hsum hrow
-
 end BDR

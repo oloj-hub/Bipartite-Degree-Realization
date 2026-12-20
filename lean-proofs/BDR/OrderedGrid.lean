@@ -197,12 +197,6 @@ theorem find_windows_of (W : Widths n h r w) (d : ℕ) (kp : 0 < k)
     rw [← eqRow t]
     exact dyadic (bp (e t)).1 (eqP t)
 
-/-- The parameters from `BDR.Bounds` suffice for the window selection. -/
-theorem find_windows (W : Widths n h r w) (hn : 2 ≤ n) (rows : H n ≤ h)
-    (enough : tracks n ≤ r) :
-    ∃ i m p a j, Selected w (K n) h r i m p a j :=
-  find_windows_of W (D n) (by have := K_ge_two n; omega) (pow_D_gt n hn) rows enough
-
 /-! ## Converting widths to swaps
 
 A row is coordinatized by natural numbers smaller than `n`. Each token

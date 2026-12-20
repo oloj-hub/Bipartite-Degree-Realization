@@ -473,7 +473,7 @@ theorem Maximizing.greedy (hm : Maximizing n M (s.val.map d) (sᶜ.val.map d))
     BestAlong n M (s.val.map d) (sᶜ.val.map d)
       (@Visited.col n (rankSlack d s)) Visited.row := by
   obtain ⟨hs, rows⟩ := hm.toRows
-  obtain ⟨_, b, walk⟩ := rankChoice_of_rows hd hs rows
+  obtain ⟨b, walk⟩ := greedy_path_of_rows hd hs rows
   have start := (rankSlack_start hd hs).ge
   have steps : ReflTransGen (admissibleStep (rankSlack d s)) (n,0) (0,n) :=
     walk.lift Prod.fst (fun _ _ hs => hs.1)
@@ -520,4 +520,3 @@ theorem ContactData.no_grid_transpose (C : G.ContactData n f R S isX x y)
   exact C.no_grid_on_path B path (by rw [hR,hS]; exact best.transpose) hN nrows ntracks
 
 end BDR.OrderedGrid.Grid
-

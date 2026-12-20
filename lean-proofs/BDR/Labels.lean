@@ -1,7 +1,6 @@
 import BDR.Allocation
 import BDR.Realization
 import BDR.RankChoice
-import BDR.Table
 
 /-!
 # Local comparison labels

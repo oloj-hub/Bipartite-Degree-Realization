@@ -1,21 +1,18 @@
 import BDR.PublicPath
-import Mathlib.Data.Finset.Option
-import Mathlib.Data.Fintype.Pi
 
-/-! Executable table enumeration from the short codes of the public path.
-Each code determines the visible grades and their labels. Scan the path
-using the recorded bits to recover all processing statuses. Candidate
-entries are then checked against the boundary condition and re-encoded
-to remove padding ambiguities without a quadratic duplicate check. -/
+/-!
+# Decoding entries of the public path
+
+A code specifies the retained grades and their labels. The recorded bits
+determine the processing status along the path. Check the boundary condition
+and re-encode the result to reject noncanonical codes.
+-/
 
 namespace BDR.Entry
 variable {n k : ℕ} {α : Type*}
 
 abbrev Code (n : ℕ) (α : Type*) (k : ℕ) :=
   Bool × (Fin k → Option (Fin (n + 1) × α × Bool))
-
-instance [DecidableEq α] : DecidableEq (Entry n α k) :=
-  encode_injective.decidableEq
 
 def readSlot (x : Fin (n + 1)) (p : Option (Fin (n + 1) × α × Bool)) :
     Option (α × Bool) :=
@@ -156,31 +153,5 @@ theorem decode_eq_some_iff [Inhabited α] [DecidableEq α]
     · contradiction
   · rintro rfl
     exact decode_encode e
-
-private theorem decode_unique [Inhabited α] [DecidableEq α]
-    (a a' : Code n α k) (b : Entry n α k) (ha : b ∈ decode a) (ha' : b ∈ decode a') :
-    a = a' :=
-  (decode_eq_some_iff.mp ha).symm.trans (decode_eq_some_iff.mp ha')
-
-/-- Enumerate the entries by scanning codes. The universe used here is
-the one for codes, with no enumeration of processed subsets. -/
-def entries (n : ℕ) (α : Type*) (k : ℕ) [Inhabited α] [DecidableEq α] [Fintype α] :
-    Finset (Entry n α k) :=
-  Finset.univ.filterMap decode decode_unique
-
-@[simp] theorem mem_entries [Inhabited α] [DecidableEq α] [Fintype α]
-    (e : Entry n α k) : e ∈ entries n α k := by
-  exact (Finset.mem_filterMap decode).mpr ⟨e.encode, Finset.mem_univ _, decode_encode e⟩
-
-theorem entries_nodup (n : ℕ) (α : Type*) (k : ℕ)
-    [Inhabited α] [DecidableEq α] [Fintype α] : (entries n α k).val.Nodup :=
-  (entries n α k).nodup
-
-theorem card_entries_le (n : ℕ) (α : Type*) (k : ℕ)
-    [Inhabited α] [DecidableEq α] [Fintype α] :
-    (entries n α k).card ≤ 2 * ((n + 1) * (Fintype.card α * 2) + 1) ^ k := by
-  have he : entries n α k = Finset.univ := Finset.eq_univ_of_forall mem_entries
-  rw [he, Finset.card_univ]
-  exact card_le n α k
 
 end BDR.Entry
