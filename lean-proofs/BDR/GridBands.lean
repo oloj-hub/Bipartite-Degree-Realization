@@ -337,7 +337,7 @@ theorem bands_of_exclusions (inc : StrictMono high)
 
 /-! ## The two high-path configurations -/
 
-/-- Quartile positions use the one-based ranks of the paper. -/
+/-- Quartile positions use one-based ranks. -/
 structure Quartiles (V : Finset ℕ) where
   a : Fin V.card
   b : Fin V.card

@@ -177,8 +177,8 @@ private theorem minimizing_neighbor (x t : ℕ) (hx : 0 < x) :
   · exact ⟨x-1, Or.inr (by omega), h.symm⟩
   · exact ⟨x+1, Or.inl rfl, h.symm⟩
 
-/-- Equation (33). Otherwise the raw sequences on x already meet the
-threshold for the one-vertex test. -/
+/-- A neighboring height must drop. Otherwise the raw sequences on x
+already meet the threshold for the one-vertex test. -/
 theorem neighbor_drop (ex : FirstTwo d) {x t : ℕ} (hl : d.L < x) (hr : x < d.R)
     (ht : T ≤ 2*t) (ht' : t ≤ T+1) (hm : d.u x t ≤ d.M) :
     mu d.u x t < d.u x t := by
@@ -211,7 +211,7 @@ theorem two_step (ex : FirstTwo d) {j t : ℕ} (hl : d.L < j) (hr : j < d.R)
   exact ex.two j i _ _ _ _ hl.le hr.le hi.1 hi.2 hX hY
     (d.signs j t hl hr (by omega) (by omega)) (by omega) triples (by unfold c; omega)
 
-/-- Equation (34). Pick the low row of the prescribed parity first,
+/-- Pick the low row of the prescribed parity first,
 then fix one of its minimizing neighbors for all remaining times. -/
 theorem fixed_growth (ex : FirstTwo d) :
     ∃ j l, d.L < j ∧ j < d.R ∧ d.L < l ∧ l < d.R ∧ Neighbors l j ∧

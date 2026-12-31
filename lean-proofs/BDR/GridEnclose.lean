@@ -162,8 +162,8 @@ private theorem crossing (lo : 0 < i) (hi : i+1 < T^5)
     lower.trans (Nat.mul_le_mul_left _ (tsub_le_tsub py.le px.le)),
     (tsub_le_tsub high low).trans upper⟩
 
-/-- Equation (31), with the primary gain and count both given as
-binary exponents. The same witnesses supply the enclosing swaps. -/
+/-- The primary gain and count are given as binary exponents.
+The same witnesses supply the enclosing swaps. -/
 theorem enclosing_primary {P : ℕ} (lo : 0 < i) (hi : i+1 < T^5)
     (hk : P+5*T ≤ min (A.u i (5*T)) (A.mu i (5*T))) (ht : 6*T ≤ t) (stop : t ≤ 10*T) :
     ∃ e m : ℕ, T+P ≤ e ∧ e ≤ A.u i t ∧ T+P ≤ m ∧ m ≤ Nat.clog 2 n ∧

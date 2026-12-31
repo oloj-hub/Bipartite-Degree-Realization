@@ -1,6 +1,6 @@
 import BDR.TMGradeTests
 
-/-! # A finite machine for the decision part of Theorem 1 -/
+/-! # A finite machine for the decision part of Theorem 1.2 -/
 
 namespace BDR.Machine
 

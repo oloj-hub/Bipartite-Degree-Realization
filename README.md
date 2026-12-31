@@ -3,21 +3,30 @@
 Given $n$ nonnegative integers, is there a simple bipartite graph on
 $n$ vertices with those degrees? The bipartition is unknown.
 
-The [Lean project](lean-proofs/README.md) proves the decision parts
-of both theorems using finite Mathlib TM2 machines. On inputs with
-all degrees below $n$, the time bounds are
+The [Lean project](lean-proofs/README.md) verifies four results on finite
+deterministic Mathlib TM2 machines. The upper bounds concern decision.
 
-* $2^{2^{O(\sqrt{\log n})}}$ for [Theorem 1](lean-proofs/Theorem1.lean),
-* $2^{2^{O((\log n)^{1/3})}}$ for [Theorem 1a](lean-proofs/Theorem1a.lean).
+| Result | Lean statement | Guarantee |
+| --- | --- | --- |
+| [Theorem 1.2](lean-proofs/Theorem1_2.lean) | `BDR.theorem_1_2` | Decision in $2^{2^{O(\sqrt{\log n})}}$ steps |
+| [Theorem 1.3](lean-proofs/Theorem1_3.lean) | `BDR.theorem_1_3` | Decision in $2^{2^{O((\log n)^{1/3})}}$ steps |
+| [Theorem 1.4](lean-proofs/Theorem1_4.lean) | `BDR.theorem_1_4` | Matching lower bound under polynomial-size CNF-ETH, even on graphical inputs |
+| [Lemma 1.5](lean-proofs/Lemma1_5.lean) | `BDR.lemma_1_5` | Unconditional reduction from CNF satisfiability in $2^{O((\log s)^3)}$ steps |
 
-[The general statements](lean-proofs/BDR/TMStatement.lean) also cover
-arbitrarily large degrees and allow linear time in the input length
-in addition to these bounds. The proofs include the
-[balanced exchange lemma](lean-proofs/Appendix.md#the-balanced-exchange-lemma).
+The displayed upper bounds apply for $n\ge 2$ and all degrees below $n$.
+The [general statements](lean-proofs/BDR/TMStatement.lean) also allow
+arbitrarily large degrees and include a linear term for reading the input.
+The [upper bound guide](lean-proofs/UpperBounds.md) compares the two
+algorithms and explains how Theorem 1.3 uses
+[Lemma A.3 on balanced exchanges](lean-proofs/Appendix.md#the-balanced-exchange-lemma).
 
-See the [paper](paper/Bipartite%20degree%20realization%20complexity.pdf)
-and the [guide to checking the statements](lean-proofs/README.md#what-to-check-by-hand).
-To verify both results, run
+In Lemma 1.5, $s$ is the encoded formula length. The
+[reduction](lean-proofs/LowerBound.md) accounts for writing every degree.
+Under polynomial-size CNF-ETH, Theorem 1.4 matches Theorem 1.3 up to a
+constant factor in the inner exponent.
+
+See the [guide to checking the statements](lean-proofs/README.md#what-to-check-by-hand).
+To verify all four results, run
 
 ```sh
 cd lean-proofs

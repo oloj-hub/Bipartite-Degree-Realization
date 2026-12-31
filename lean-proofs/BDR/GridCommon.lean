@@ -180,7 +180,7 @@ theorem floor {x t : ℕ} (hx : x ≤ c.row + 10*T) (hx' : c.row ≤ x + 10*T)
   omega
 
 include d in
-/-- Equation (28) in binary exponents. -/
+/-- Lower bound on the height along the path, in binary exponents. -/
 theorem lower {x t : ℕ} (hx : x ≤ c.row + 10*T) (hx' : c.row ≤ x + 10*T)
     (hlo : 2*T ≤ t) (ht : t ≤ 8*T) :
     c.M + (t-2*T)/2*T ≤ u x t + T := by

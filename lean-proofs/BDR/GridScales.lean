@@ -157,7 +157,7 @@ theorem mem_scales : P ∈ G.scales i a b count ↔
   classical
   simp only [scales, mem_filter, mem_image, mem_range, Nat.lt_succ_iff]
 
-/-- P_i([a,b]) in the appendix. Zero represents the absence of a family. -/
+/-- Largest admissible power of two in the interval, or zero if there is none. -/
 noncomputable def reversibleScale (G : MarkedGrid n H q) (i a b count : ℕ) : ℕ :=
   (G.scales i a b count).sup id
 
@@ -290,8 +290,7 @@ theorem interval_scale_bounds (G : MarkedGrid n H q) {T : ℕ}
   exact G.scale_bounds hi hb (by omega) mid (by omega)
     (repetitionCount_pos T) (enough_gaps ht hn len)
 
-/-- Use the binary logarithm of P as an integer height. The paper's
-base-B height is this number divided by T. -/
+/-- Use the integer binary logarithm of the largest reversible scale as the height. -/
 noncomputable def height (G : MarkedGrid n H q) (T i a b : ℕ) : ℕ :=
   Nat.log 2 (G.reversibleScale i a b (repetitionCount T))
 

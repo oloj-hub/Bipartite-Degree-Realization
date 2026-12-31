@@ -139,7 +139,7 @@ def BalancedGridLemma : Prop :=
   ∃ T₀ a : ℕ, 0 < a ∧ ∀ (T n H q : ℕ), T₀ ≤ T → T^5 + 2 ≤ H → 2^(3000*T) ≤ q →
     a * (Nat.log 2 n + 1) ≤ T^3 → ∀ G : MarkedGrid n H q, G.HasExchange
 
-/-- The height bound D from the appendix, with the ceiling taken in base 2^T. -/
+/-- Height bound with the ceiling taken in base 2^T. -/
 def gridDepth (T n : ℕ) : ℕ := 1 + Nat.clog (2^T) n
 
 /-- Exact dimensions after restriction. -/

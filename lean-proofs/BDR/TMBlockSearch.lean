@@ -2,7 +2,7 @@ import BDR.TMSharpCapacity
 import BDR.BlockDecision
 import BDR.GridBalanced
 
-/-! # A finite machine for the decision part of Theorem 1a -/
+/-! # A finite machine for the decision part of Theorem 1.3 -/
 
 namespace BDR.Machine
 

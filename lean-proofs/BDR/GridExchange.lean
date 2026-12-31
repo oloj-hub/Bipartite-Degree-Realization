@@ -11,7 +11,7 @@ the connectivity and the return along the high-capacity part of the
 path. No assumption about gcds of gains is needed. If the gcd at a
 low-loss edge is large enough, its lcm already yields an exchange.
 
-B denotes the parameter R from the appendix. A is the lower bound P
+A is the lower bound P
 on the full tree, or Q on the suffix. All edge capacities are real
 bounds. The resulting exchange has integer amounts and repetition counts.
 -/

@@ -1,7 +1,6 @@
 import BDR.ContactData
 
-/-! The two claims about interior windows in Section 2.4. We use the
-contacts two tracks beyond either end of a window. The corresponding
+/-! Supply at interior windows. We use the contacts two tracks beyond either end of a window. The corresponding
 count witnesses lie on opposite sides of the entire neighboring window. -/
 
 namespace BDR.OrderedGrid.Grid

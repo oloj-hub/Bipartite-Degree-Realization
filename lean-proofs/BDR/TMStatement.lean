@@ -20,7 +20,7 @@ def degreeInput {n : ℕ} (d : Fin n → ℕ) : List (Option Bool) :=
   (List.ofFn fun i => (d i).bits.map some ++ [none]).flatten
 
 /-- Decision with the square-root bound. Both witnesses are fixed before the input. -/
-def Decision1TM : Prop :=
+def Decision1_2TM : Prop :=
   ∃ (M : Turing.TM2ComputableAux (Option Bool) Bool) (B : ℕ),
     0 < B ∧ (∀ k, Finite (M.tm.Γ k)) ∧
     ∀ (n : ℕ) (d : Fin n → ℕ),
@@ -35,7 +35,7 @@ def Decision1TM : Prop :=
           (B * x.length + 2 ^ (2 ^ (B * (r + 1)))))
 
 /-- Decision with the cube-root bound, under the same input and output conventions. -/
-def Decision1aTM : Prop :=
+def Decision1_3TM : Prop :=
   ∃ (M : Turing.TM2ComputableAux (Option Bool) Bool) (B : ℕ),
     0 < B ∧ (∀ k, Finite (M.tm.Γ k)) ∧
     ∀ (n : ℕ) (d : Fin n → ℕ),

@@ -1,60 +1,67 @@
 # Bipartite degree realization in Lean
 
-Given $n$ nonnegative integers, can we assign them as the degrees of
-the $n$ vertices of a simple bipartite graph? The bipartition is unknown.
-Lean proves that two deterministic machines decide this problem within
-the respective time bounds of Theorems 1 and 1a. Both proofs count
-transitions of Mathlib's **TM2** stack machine.
+Given a list of degrees, does a simple bipartite graph realize it?
+The input specifies no bipartition. Lean verifies two decision
+algorithms, an unconditional reduction from CNF satisfiability and
+a matching lower bound under polynomial-size CNF-ETH. All running
+times count transitions of Mathlib's deterministic TM2 machines.
+
+For verification, [check the statements](#what-to-check-by-hand)
+and [run Lean](#verification). The proof guides are independent of
+these checks.
+
+| Proof guide | Question |
+| --- | --- |
+| [Upper bounds](UpperBounds.md) | How does grouping grades into blocks improve the square root to a cube root? |
+| [Lower bound](LowerBound.md) | How does a single degree list encode a formula? |
+| [Appendix](Appendix.md) | Why does a sufficiently large marked grid admit a balanced exchange? |
 
 ## Results
 
-For the input range in the paper, start with the following two theorems.
-Their statements spell out the graph, the output and the time bound.
-Write $L=\lfloor\log_2 n\rfloor$. Each row gives one machine and one
-positive integer $B$ that work for every $n\ge 2$ and every degree
-sequence with all entries below $n$.
+### Upper bounds
 
-| Decision result | Lean theorem | Upper bound on TM2 steps |
+For each theorem one machine and one positive integer $B$ work for
+every $n\ge2$ and every list of $n$ degrees below $n$. Write
+$L=\lfloor\log_2 n\rfloor$.
+
+| Result | Lean theorem | TM2 step bound |
 | --- | --- | --- |
-| [Theorem 1](Theorem1.lean) | `BDR.theorem_1_bounded` | $2^{2^{B\lfloor\sqrt{L}\rfloor}}$ |
-| [Theorem 1a](Theorem1a.lean) | `BDR.theorem_1a_bounded` | $2^{2^{B\lfloor\sqrt[3]{L}\rfloor}}$ |
+| [Theorem 1.2](Theorem1_2.lean) | `BDR.theorem_1_2` | $2^{2^{B\lfloor\sqrt{L}\rfloor}}$ |
+| [Theorem 1.3](Theorem1_3.lean) | `BDR.theorem_1_3` | $2^{2^{B\lfloor\sqrt[3]{L}\rfloor}}$ |
 
-Each machine halts with one bit. It returns `true` if and only if there is
-a simple bipartite graph on `Fin n` in which vertex $v$ has degree $d(v)$
-for every $v$. Both results are unconditional. The proofs establish the
-existence of the machines. This project covers decision only and
+Both proofs establish the existence of decision machines. The project
 provides no executable solver or graph reconstruction routine.
 
 ### Arbitrary nonnegative degrees
 
-An out-of-range degree can have arbitrarily many digits even for fixed
-$n$. The general statements allow time to read the input word $x$.
-They also cover $n=0$ and $n=1$.
+The general statements in [TMStatement](BDR/TMStatement.lean) also
+cover $n=0,1$ and arbitrarily large degrees. The bound is
+$B\,|x|+2^{2^{B(r+1)}}$, where the linear term pays for reading
+the encoded input $x$. Lean takes `Nat.log 2 0` to be zero.
 
-| Lean theorem | Statement in [TMStatement](BDR/TMStatement.lean) | Value of $r$ |
+| Lean theorem | Statement | $r$ |
 | --- | --- | --- |
-| `BDR.theorem_1_tm` | `BDR.Decision1TM` | $\lfloor\sqrt{L}\rfloor$ |
-| `BDR.theorem_1a_tm` | `BDR.Decision1aTM` | $\lfloor\sqrt[3]{L}\rfloor$ |
+| `BDR.theorem_1_2_tm` | `BDR.Decision1_2TM` | $\lfloor\sqrt{L}\rfloor$ |
+| `BDR.theorem_1_3_tm` | `BDR.Decision1_3TM` | $\lfloor\sqrt[3]{L}\rfloor$ |
 
-Each theorem bounds the number of steps by
+### CNF-ETH lower bound
 
-$$
-B\,|x|+2^{2^{B(r+1)}}.
-$$
-
-Here Lean uses `Nat.log 2 n`, which is zero for $n=0$. The original
-names `BDR.theorem_1_decision` and `BDR.theorem_1a_decision` now refer
-to the corresponding machine statements. [TMCorollaries](BDR/TMCorollaries.lean)
-derives the bounds in the first table for the same machines by enlarging
-the constant.
+* [Lemma 1.5](Lemma1_5.lean) (`BDR.lemma_1_5`) gives one machine that
+  maps each CNF formula to a graphical sequence with a bipartite
+  realization exactly when the formula is satisfiable. For encoded
+  input length $s$, a single constant $C$ bounds the time, the number
+  of degrees and the output length by $2^{(C\lfloor\log_2(s+2)\rfloor)^3}$.
+* [Theorem 1.4](Theorem1_4.lean) (`BDR.theorem_1_4`) assumes deterministic
+  polynomial-size CNF-ETH. For some real $\delta>0$ it rules out time
+  $O(2^{2^{\delta(\log_2 n)^{1/3}}})$, even on graphical inputs.
+  Only the final step budget is rounded down.
 
 ## What to check by hand
 
-For the decision bounds, the only project-specific definition in the
-two `_bounded` statements is `BDR.degreeInput`. For the general results,
-read the two propositions alongside it in [TMStatement](BDR/TMStatement.lean).
-This file imports only Mathlib. The following checks connect these
-statements to the paper.
+### Checking the upper bounds
+
+The only project definition in the two main statements is
+[`BDR.degreeInput`](BDR/TMStatement.lean). Its file imports only Mathlib.
 
 1. **Input.** `degreeInput` lists degrees in vertex order, with the least
    significant bit first. A digit is `some false` or `some true`.
@@ -80,9 +87,41 @@ statements to the paper.
    configuration to that target in at most the displayed number of
    applications of [`TM2.step`](https://github.com/leanprover-community/mathlib4/blob/360da6fa66c1273b76b6b2d8c5666fd5ac2e3b56/Mathlib/Computability/TuringMachine/StackTuringMachine.lean#L127-L173).
 
-The algorithm, compiler, intermediate size estimates and step counts
-are proved internally. No separate estimate for a table operation is
-needed to infer the running time from these statements.
+### Checking the lower bound
+
+[Lemma 1.5](Lemma1_5.lean) and [Theorem 1.4](Theorem1_4.lean)
+use [`cnfInput`](BDR/Lower/Statement.lean) for formulas and
+[`degreeInput`](BDR/TMStatement.lean) for degree lists. The
+[reduction](BDR/Lower/Reduction.lean) and [machine composition](BDR/Lower/Composition.lean)
+are unconditional. Only Theorem 1.4 assumes CNF-ETH.
+
+1. **Formula.** A `Std.Sat.CNF (Fin v)` is an array of clauses.
+   An assignment $a$ satisfies the formula if each clause contains a
+   literal $(i,b)$ with $a(i)=b$. [`sat_iff`](BDR/Lower/Transfer.lean)
+   deduces this condition from `Std.Sat.CNF.Sat`. Lemma 1.5 and
+   Theorem 1.4 state it explicitly.
+2. **Encoding.** The first integer is $v$, including unused variables.
+   Variable numbers start at zero. A negative occurrence of $x_i$ has
+   code $2(i+1)$, a positive one $2(i+1)+1$. The first bit therefore
+   gives the sign and the remaining bits give $i+1$. A zero ends each clause.
+   For example, $(x_0\lor\neg x_1)\land x_2$ with $v=3$ gives
+   `[3, 3, 4, 0, 7, 0]`. Apply `degreeInput` to this list. The theorem
+   [`cnfInput_injective`](BDR/Lower/Transfer.lean) shows that the word
+   determines the variable count and formula uniquely. With $v=0$,
+   `[0]` represents the empty conjunction and `[0, 0]` a single empty clause.
+3. **Hypothesis.** For some real $c,\rho>0$ no finite deterministic
+   TM2 decides satisfiability in at most $A\,2^{\rho v}$ steps for
+   any fixed $A>0$ on all formulas with $v\ge 2$ and at most $v^c$
+   clauses. Each clause lists its signed literals without repetition.
+   Both signs of a variable may occur. There is no fixed width bound.
+   [`cnfETH_iff`](BDR/Lower/RealTransfer.lean) proves that this
+   hypothesis is equivalent to the one used internally in the
+   [running-time proof](LowerBound.md#the-running-time).
+4. **Promise.** The reduction works for every formula, including
+   formulas outside this family. Its output is a list of $n\ge 2$
+   degrees, all below $n$. Some simple graph realizes this list even
+   when the formula is unsatisfiable. The BDR decider receives only
+   the degree sequence, with repetitions and no prescribed shores.
 
 ## Verification
 
@@ -94,107 +133,81 @@ lake exe cache get
 lake build
 ```
 
-The default build checks both entry points. Use `lake build Theorem1` or
-`lake build Theorem1a` to check one. To replay the project modules through
-the Lean kernel after building, run `lake env leanchecker BDR Theorem1 Theorem1a`.
-The replay can use substantial memory. To limit parallelism in PowerShell,
-set `$env:LEAN_NUM_THREADS = '2'` before that command.
+The default build checks all four results. Each file is also a separate
+Lake target. For example, `lake build Lemma1_5` checks the unconditional
+reduction on its own. To check Theorem 1.4 together with the reduction
+and replay their modules through the Lean kernel, run
 
-The following commands display the statements and their axiom reports
-in a Lean file.
-
-```lean
-import Theorem1
-import Theorem1a
-
-#print BDR.degreeInput
-#check BDR.degreeInput_injective
-#check BDR.theorem_1_bounded
-#check BDR.theorem_1a_bounded
-#print BDR.Decision1TM
-#print BDR.Decision1aTM
-#check BDR.theorem_1_tm
-#check BDR.theorem_1a_tm
-#print axioms BDR.theorem_1_bounded
-#print axioms BDR.theorem_1a_bounded
-#print axioms BDR.theorem_1_tm
-#print axioms BDR.theorem_1a_tm
+```sh
+lake build Theorem1_4
+lake env leanchecker BDR.Lower Lemma1_5 Theorem1_4
 ```
 
-The expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
+For a replay of the whole project after the default build, run
 
-## How Lean counts the steps
+```sh
+lake env leanchecker BDR Theorem1_2 Theorem1_3 Theorem1_4 Lemma1_5
+```
 
-The two searches share a table algorithm. Its transitions inspect pairs
-of entries, and a single inspection may itself involve many scans. The
-proof controls this cost in three stages.
+The replay can use substantial memory. To limit parallelism in PowerShell,
+set `$env:LEAN_NUM_THREADS = '2'` before running the checker.
 
-1. [TMProgram](BDR/TMProgram.lean) describes programs on four working
-   stacks. [TMInstruction](BDR/TMInstruction.lean) and
-   [TMCompiler](BDR/TMCompiler.lean) compile each action or guard to
-   one TM2 step. A fifth stack receives the answer in one final step.
-   A TM2 step executes one finite statement, which can contain several
-   elementary stack operations.
-2. [TMPoly](BDR/TMPoly.lean) defines `Can E f`. A single program must
-   compute $f$ throughout the input family $E$ in at most $(N+2)^k$
-   steps for a fixed $k$, where $N$ is a reference size. During a search
-   $N$ can be a bound on the whole enumeration. [TMLoop](BDR/TMLoop.lean)
-   accounts for the iterations and the lengths of intermediate words.
-   The proofs build arithmetic, lists, subsets and bounded searches
-   from these operations.
-3. [TMEntries](BDR/TMEntries.lean) reconstructs entries from short codes.
-   It checks the entry conditions and permits repeated representations.
-   [TMUpdates](BDR/TMUpdates.lean) implements all the transition tests.
-   [TMTable](BDR/TMTable.lean) filters the original list in every round,
-   so a round never stores a larger list. The proof charges for all
-   enumerated codes, including rejected and repeated representations.
+### Inspecting the statements
 
-[TMScan](BDR/TMScan.lean) and [TMWrapper](BDR/TMWrapper.lean) count the
-input symbols and separators. A word longer than $n(n+1)$ can be rejected
-before any repeated scans. For shorter inputs the [binary decoder](BDR/TMInput.lean)
-caps each degree at $n$, preserving the range check. [TMDecision](BDR/TMDecision.lean)
-handles the small cases and absorbs the fixed polynomial overhead into
-the double exponential.
+Save the following as `Check.lean` and run `lake env lean Check.lean`
+from `lean-proofs`. The expected axioms are `propext`,
+`Classical.choice` and `Quot.sound`. CNF-ETH appears as an explicit
+hypothesis of Theorem 1.4.
 
-## The grade search for Theorem 1
+```lean
+import Theorem1_2
+import Theorem1_3
+import Lemma1_5
+import Theorem1_4
 
-[TMGradeSearch](BDR/TMGradeSearch.lean) uses the original grade search.
-[TMGradeCapacity](BDR/TMGradeCapacity.lean) computes the width parameters,
-and [TMGradeTests](BDR/TMGradeTests.lean) enumerates and checks the labels.
-For Theorem 1a, see the [appendix guide](Appendix.md) for the separate
-block search and the balanced exchange lemma.
+#print BDR.degreeInput
+#print BDR.Lower.cnfInput
+#print BDR.Lower.tokens
+#print BDR.Lower.literalCode
 
-1. [Realization](BDR/Realization.lean) and [Necessity](BDR/Necessity.lean)
-   characterize realizability by a split of equal sum with an admissible
-   cutoff for each rank. The reverse implication uses
-   [Hall's theorem](BDR/Hall.lean) from Mathlib to obtain the incidence
-   matrix. Distinct occurrences of equal degrees remain distinct vertices.
-2. [Labels](BDR/Labels.lean) records a count, an excess and one cutoff per
-   grade. [Allocation](BDR/Allocation.lean) recovers the multiplicities of
-   a split from adjacent labels. The algorithm checks one cutoff at each
-   rank. The staircase is used to prove that a small witness exists.
-3. [PublicPath](BDR/PublicPath.lean) and [Enumerate](BDR/Enumerate.lean)
-   compress an entry using the retained grades and the processing bits
-   on the gaps between them. [Soundness](BDR/Soundness.lean) rules out
-   false positives. [Completeness](BDR/Completeness.lean) proves that
-   bounded pathwidth of the witness graph suffices for acceptance.
-4. [Staircase](BDR/Staircase.lean) constructs the greedy path.
-   [Flanks](BDR/Flanks.lean) proves that the chosen cutoffs are antitone
-   and that each nonempty fiber has a representative at a turn or endpoint.
-   [Turns](BDR/Turns.lean) separates the grades at the diagonal.
-5. [Rows](BDR/Rows.lean), [TimeOrder](BDR/TimeOrder.lean) and
-   [Groups](BDR/Groups.lean) arrange the contacts. Either the
-   [sweep](BDR/Sweep.lean) gives small pathwidth, or [Tracks](BDR/Tracks.lean)
-   extracts an ordered grid with alternating contact families.
-6. [OrderedGrid](BDR/OrderedGrid.lean) and [EqualSums](BDR/EqualSums.lean)
-   find two collections of swaps with equal gains.
-   [Exchange](BDR/Exchange.lean) and [NoGrid](BDR/NoGrid.lean) show that
-   they contradict maximality of the split. [Structure](BDR/Structure.lean)
-   applies this argument in both orientations.
-7. [Lift](BDR/Lift.lean) contracts the copies of each grade and restores
-   omitted grades. [Stretch](BDR/Stretch.lean) extends the comparison
-   at a turn to its entire interval. [Certificate](BDR/Certificate.lean)
-   combines these steps in `BDR.bounded_certificate`.
-8. [TableBound](BDR/TableBound.lean) sets the capacity using this width
-   bound, proves the decision criterion and bounds the number of code
-   pairs using the exact code count and [Bounds](BDR/Bounds.lean).
+#check BDR.theorem_1_2
+#check BDR.theorem_1_3
+#check BDR.lemma_1_5
+#check BDR.theorem_1_4
+
+#print axioms BDR.theorem_1_2
+#print axioms BDR.theorem_1_3
+#print axioms BDR.lemma_1_5
+#print axioms BDR.theorem_1_4
+```
+
+<details>
+<summary>Additional checks for the encodings, general bounds and intermediate results</summary>
+
+Append these commands to the same file.
+
+```lean
+#check BDR.degreeInput_injective
+#print BDR.Decision1_2TM
+#print BDR.Decision1_3TM
+#check BDR.theorem_1_2_tm
+#check BDR.theorem_1_3_tm
+#print axioms BDR.theorem_1_2_tm
+#print axioms BDR.theorem_1_3_tm
+#check BDR.lemma_A_3
+#print axioms BDR.lemma_A_3
+
+#check BDR.Lower.cnfInput_injective
+#check BDR.Lower.sat_iff
+#check BDR.Lower.degreeBag_spec
+#check BDR.Lower.degreeList_spec
+#print BDR.Lower.prints
+#check BDR.Lower.prints_degreeList
+#check BDR.Lower.cnfETH_iff
+#check BDR.Lower.Link.composition
+#print axioms BDR.Lower.degreeList_spec
+#print axioms BDR.Lower.prints_degreeList
+#print axioms BDR.Lower.Link.composition
+```
+
+</details>

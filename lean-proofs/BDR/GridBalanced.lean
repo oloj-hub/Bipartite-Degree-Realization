@@ -19,7 +19,7 @@ theorem growth_bound : GrowthBound 4096 := by
     GridBranches.mixed_obstruction ht hq small S F tests many
   exact M.contradiction ht wide margin hq no hx hy lx ly signs cases
 
-/-- The balanced exchange lemma of the version 4 appendix. -/
+/-- Integer form of the balanced exchange lemma (Lemma A.3). -/
 theorem balanced_grid : BalancedGridLemma :=
   balancedGrid_of_bounds (T₀ := 4096) (@config_bound) growth_bound
 

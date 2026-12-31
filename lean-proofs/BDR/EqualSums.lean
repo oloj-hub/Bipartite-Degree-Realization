@@ -119,7 +119,7 @@ theorem two_lists_equal_sum_of_larger_total (f : Fin m → ℕ) (g : Fin n → �
   · exact ordered p q hpq he h
   · exact ordered q p hpq.symm he.symm h
 
-/-- Appendix H, average test, stated without division. Each average
+/-- Average test, stated without division. Each average
 is at most the length of the other list. -/
 theorem two_lists_equal_sum_of_averages (f : Fin m → ℕ) (g : Fin n → ℕ)
     (hm : 0 < m) (hn : 0 < n)
@@ -147,7 +147,7 @@ theorem two_lists_equal_sum_of_lengths (f : Fin m → ℕ) (g : Fin n → ℕ)
   · simpa only [card_univ, Fintype.card_fin, Nat.nsmul_eq_mul] using
       sum_le_card_nsmul univ g m (fun j _ => (hg j).2)
 
-/-- Section 2.5. Two positive lists with each entry bounded by the length
+/-- Two positive lists with each entry bounded by the length
 of the opposite list have a common positive subset sum. -/
 theorem two_lists_equal_sum {a b : ℕ} (f : Fin m → ℕ) (g : Fin n → ℕ)
     (ha : 0 < a) (hb : 0 < b) (hm : b ≤ m) (hn : a ≤ n)

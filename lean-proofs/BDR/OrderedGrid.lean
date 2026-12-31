@@ -464,8 +464,8 @@ theorem equal_gains_of (supply : G.Supply) (d : ℕ) (hk : 0 < k) (size : n^2 < 
   · exact ⟨_,_,X,Y,U,A,ha,rfl⟩
   · exact ⟨_,_,X',Y',V,B,hb,heq.symm⟩
 
-/-- Section 2.5 with the chosen parameters. This implication begins
-with just the ordered tracks and the two supply inequalities. -/
+/-- The ordered tracks and the two supply inequalities suffice to
+obtain equal gains. -/
 theorem equal_gains (supply : G.Supply) (hn : 2 ≤ n) (rows : H n ≤ h)
     (enough : tracks n ≤ r) : G.EqualGains :=
   G.equal_gains_of supply (D n) (by have := K_ge_two n; omega) (pow_D_gt n hn) rows enough

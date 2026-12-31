@@ -8,8 +8,8 @@ import BDR.GridSigns
 # Bounds on the high path and its anchor
 
 Work in integer parts of base-b logarithms until the final conversion
-to gains. The paper's loss parameters are b^k and b^ρ. The endpoint at
-the third quartile is on the anchor, the second quartile gives sign
+to gains. The loss parameters are b^k and b^ρ. The endpoint at the
+third quartile is on the anchor, the second quartile gives sign
 sequences, and the first quarter provides packet heights.
 -/
 

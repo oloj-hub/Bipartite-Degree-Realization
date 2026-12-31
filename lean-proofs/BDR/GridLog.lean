@@ -2,12 +2,12 @@ import BDR.GridBalanced
 import BDR.GridInterpolation
 import Mathlib.Analysis.SpecialFunctions.Log.Base
 
-/-! # The logarithmic condition in the statement of the appendix -/
+/-! # Lemma A.3, balanced exchanges on a marked grid -/
 
 namespace BDR.Sharp
 
 /-- Taking c = 1/(2a) leaves room for the extra unit in the integer
-logarithm. This version uses the real binary logarithm of the paper. -/
+logarithm. The bound here uses the real binary logarithm. -/
 theorem balanced_grid_log :
     ∃ (c : ℝ) (T₀ : ℕ), 0 < c ∧
       ∀ T n H q : ℕ, T₀ ≤ T → T^5 + 2 ≤ H → 2^(3000*T) ≤ q →
@@ -54,3 +54,9 @@ theorem balanced_exchange :
   exact ⟨pos,p,realizes.1,realizes.2.1,fun _ hs hs' => realizes.profile_real hs hs'⟩
 
 end BDR.Sharp
+
+namespace BDR
+
+alias lemma_A_3 := Sharp.balanced_exchange
+
+end BDR

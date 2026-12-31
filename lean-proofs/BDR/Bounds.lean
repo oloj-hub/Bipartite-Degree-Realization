@@ -6,7 +6,7 @@ import Mathlib.Data.Nat.Sqrt
 
 All logarithms used for the final budget are binary. For a positive integer
 `m`, `scale m` is the least integer `s` with `m < 2^(s^2)`. Applying this
-to `n^2 - 1` gives the ceiling in the paper's choice of `K`.
+to `n^2 - 1` gives the exponent in the definition of `K`.
 -/
 
 namespace BDR

@@ -3,7 +3,7 @@ import BDR.GridLog
 import BDR.TMCorollaries
 
 /-!
-# Theorem 1a, decision part
+# Theorem 1.3, decision part
 
 The block machine uses the balanced exchange lemma. The public
 statement refers only to the input encoding and Mathlib definitions.
@@ -13,13 +13,13 @@ namespace BDR
 
 /-- A single finite Mathlib TM2 decides bipartite degree realization
 within the cube-root bound, including a linear term for reading the input. -/
-theorem theorem_1a_tm : Decision1aTM := Machine.blockMachine
+theorem theorem_1_3_tm : Decision1_3TM := Machine.blockMachine
 
-/-- The decision theorem under its original name. -/
-theorem theorem_1a_decision : Decision1aTM := theorem_1a_tm
+/-- The general decision statement also allows out-of-range degrees. -/
+theorem theorem_1_3_decision : Decision1_3TM := theorem_1_3_tm
 
-/-- On the input range of the paper the running time depends only on n. -/
-theorem theorem_1a_bounded :
+/-- For n ≥ 2 and degrees below n, the time bound depends only on n. -/
+theorem theorem_1_3 :
     ∃ (M : Turing.TM2ComputableAux (Option Bool) Bool) (B : ℕ),
       0 < B ∧ (∀ k, Finite (M.tm.Γ k)) ∧
       ∀ (n : ℕ) (d : Fin n → ℕ), 2 ≤ n → (∀ v, d v < n) →
@@ -31,11 +31,13 @@ theorem theorem_1a_bounded :
             (some [M.outputAlphabet.symm b])
             (2 ^ (2 ^ (B * Nat.nthRoot 3 (Nat.log 2 n))))) := by
   obtain ⟨_,le,_⟩ := Machine.blockBudget 0
-  exact Machine.TimeClaim.bounded theorem_1a_tm le (fun _ hn => Sharp.r_pos hn)
+  exact Machine.TimeClaim.bounded theorem_1_3_tm le (fun _ hn => Sharp.r_pos hn)
+
+alias theorem_1_3_bounded := theorem_1_3
 
 end BDR
 
-#print axioms BDR.Sharp.balanced_exchange
-#print axioms BDR.theorem_1a_tm
-#print axioms BDR.theorem_1a_decision
-#print axioms BDR.theorem_1a_bounded
+#print axioms BDR.lemma_A_3
+#print axioms BDR.theorem_1_3_tm
+#print axioms BDR.theorem_1_3_decision
+#print axioms BDR.theorem_1_3

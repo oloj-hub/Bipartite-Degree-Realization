@@ -405,8 +405,7 @@ theorem grid_rounding {U F : Type*} [Fintype U] [Fintype F] [DecidableEq U]
 
 /-- Both tolerance and norm pairs used in the tree argument follow
 from one bound on the product of the gains and one lower bound on
-capacities. B is the numerical parameter R of the appendix, and A
-denotes the minimum gain P or Q. -/
+capacities. A denotes the minimum gain P or Q. -/
 theorem grid_rounding_scales {U F : Type*} [Fintype U] [Fintype F] [DecidableEq U]
     {L R : F → U} {p : U → ℕ} {κ ω : F → ℝ} {e : U → ℤ} {Λ ε B A : ℝ}
     (hb : 64 ≤ B) (ha : B^100 ≤ A) (hp : ∀ u, 0 < p u)
